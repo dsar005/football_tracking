@@ -59,9 +59,20 @@ class FootballTracker:
         self.output_dir = output_dir
         self.frames_dir = frames_dir
         
-        # Create output directories
+        # Create organized output subdirectories
         os.makedirs(self.output_dir, exist_ok=True)
         os.makedirs(self.frames_dir, exist_ok=True)
+        
+        # Create subdirectories for organized outputs
+        self.visualizations_dir = os.path.join(self.output_dir, 'visualizations')
+        self.heatmaps_dir = os.path.join(self.output_dir, 'heatmaps')
+        self.data_dir = os.path.join(self.output_dir, 'data')
+        self.reports_dir = os.path.join(self.output_dir, 'reports')
+        
+        os.makedirs(self.visualizations_dir, exist_ok=True)
+        os.makedirs(self.heatmaps_dir, exist_ok=True)
+        os.makedirs(self.data_dir, exist_ok=True)
+        os.makedirs(self.reports_dir, exist_ok=True)
         
         # Initialize components
         print("🔧 Initializing components...")
@@ -293,8 +304,8 @@ class FootballTracker:
             vis_image = self.grid_mapper.draw_grid_on_frame(image)
             vis_image = self.grid_mapper.draw_detections_on_frame(vis_image, detections)
             
-            # Save visualization
-            vis_path = os.path.join(self.output_dir, f"vis_frame_{frame_number:04d}.jpg")
+            # Save visualization to visualizations subdirectory
+            vis_path = os.path.join(self.visualizations_dir, f"vis_frame_{frame_number:04d}.jpg")
             cv2.imwrite(vis_path, vis_image)
             
         except Exception as e:
@@ -307,7 +318,7 @@ class FootballTracker:
         Args:
             filename: CSV filename
         """
-        csv_path = os.path.join(self.output_dir, filename)
+        csv_path = os.path.join(self.data_dir, filename)
         
         try:
             with open(csv_path, 'w', newline='', encoding='utf-8') as csvfile:
@@ -349,7 +360,7 @@ class FootballTracker:
         Args:
             filename: JSON filename
         """
-        json_path = os.path.join(self.output_dir, filename)
+        json_path = os.path.join(self.data_dir, filename)
         
         try:
             # Prepare data for JSON serialization
@@ -388,7 +399,7 @@ class FootballTracker:
         Args:
             filename: Report filename
         """
-        report_path = os.path.join(self.output_dir, filename)
+        report_path = os.path.join(self.reports_dir, filename)
         
         try:
             with open(report_path, 'w', encoding='utf-8') as f:
@@ -466,7 +477,7 @@ class FootballTracker:
         
         try:
             heatmap = self.grid_mapper.create_grid_heatmap(self.all_detections)
-            heatmap_path = os.path.join(self.output_dir, filename)
+            heatmap_path = os.path.join(self.heatmaps_dir, filename)
             self.grid_mapper.visualize_heatmap(heatmap, save_path=heatmap_path)
             
         except Exception as e:

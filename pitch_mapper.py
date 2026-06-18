@@ -5,7 +5,7 @@ Handles pitch→world→grid mapping with fixed 16×16 grid.
 
 import cv2
 import numpy as np
-from typing import Tuple, List, Dict, Optional
+from typing import Optional
 import config_enhanced as cfg
 
 
@@ -193,67 +193,6 @@ class PitchMapper:
         y_valid = np.abs(y) <= (cfg.PITCH_HALF_WIDTH + tolerance)
         
         return x_valid & y_valid
-
-
-def detect_pitch_classical(image: np.ndarray) -> Optional[Dict]:
-    """
-    Classical CV pitch detection using green mask + Hough lines.
-    Fallback when deep learning segmentation unavailable.
-    
-    Args:
-        image: BGR image
-        
-    Returns:
-        Dict with pitch_mask and keypoints or None
-    """
-    # Convert to HSV
-    hsv = cv2.cvtColor(image, cv2.COLOR_BGR2HSV)
-    
-    # Green pitch mask
-    lower_green = np.array([35, 40, 40])
-    upper_green = np.array([85, 255, 255])
-    pitch_mask = cv2.inRange(hsv, lower_green, upper_green)
-    
-    # Morphological operations
-    kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15))
-    pitch_mask = cv2.morphologyEx(pitch_mask, cv2.MORPH_CLOSE, kernel)
-    pitch_mask = cv2.morphologyEx(pitch_mask, cv2.MORPH_OPEN, kernel)
-    
-    # Find largest contour (pitch boundary)
-    contours, _ = cv2.findContours(pitch_mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
-    
-    if not contours:
-        return None
-    
-    pitch_contour = max(contours, key=cv2.contourArea)
-    
-    # Check if pitch area is reasonable (at least 30% of frame)
-    pitch_area = cv2.contourArea(pitch_contour)
-    frame_area = image.shape[0] * image.shape[1]
-    
-    if pitch_area < 0.3 * frame_area:
-        return None
-    
-    # Approximate polygon to get corners
-    epsilon = 0.02 * cv2.arcLength(pitch_contour, True)
-    approx = cv2.approxPolyDP(pitch_contour, epsilon, True)
-    
-    # Extract corner points (ideally 4)
-    if len(approx) >= 4:
-        corners = approx[:4, 0, :]  # Take first 4 points
-    else:
-        # Get extreme points
-        hull = cv2.convexHull(pitch_contour)
-        corners = hull[::len(hull)//4, 0, :][:4]
-    
-    return {
-        'pitch_mask': pitch_mask,
-        'keypoints': {
-            'pitch_corners': corners.tolist()
-        },
-        'confidence': pitch_area / frame_area,
-        'method': 'classical'
-    }
 
 
 if __name__ == "__main__":

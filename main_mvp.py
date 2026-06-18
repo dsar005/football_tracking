@@ -52,10 +52,20 @@ class FootballTrackingPipeline:
         self.output_dir = Path(output_dir)
         self.output_dir.mkdir(exist_ok=True)
         
+        # Create organized subdirectories
+        self.visualizations_dir = self.output_dir / 'visualizations'
+        self.heatmaps_dir = self.output_dir / 'heatmaps'
+        self.data_dir = self.output_dir / 'data'
+        self.reports_dir = self.output_dir / 'reports'
+        
+        self.visualizations_dir.mkdir(exist_ok=True)
+        self.heatmaps_dir.mkdir(exist_ok=True)
+        self.data_dir.mkdir(exist_ok=True)
+        self.reports_dir.mkdir(exist_ok=True)
+        
         self.save_visualizations = save_visualizations
         if save_visualizations:
-            self.vis_dir = self.output_dir / 'visualizations'
-            self.vis_dir.mkdir(exist_ok=True)
+            print(f"📁 Visualizations will be saved to: {self.visualizations_dir}")
         
         # Initialize detector
         print("📦 Loading detector...")
@@ -91,7 +101,7 @@ class FootballTrackingPipeline:
         self.tactical_analyzer = TacticalAnalyzer()
         
         # Initialize schema exporter
-        self.exporter = SchemaExporter(str(self.output_dir))
+        self.exporter = SchemaExporter(str(self.data_dir))
         
         # Storage for results
         self.frame_data_list = []
@@ -258,7 +268,7 @@ class FootballTrackingPipeline:
                 frame, player_tracks, ball_track, 
                 tactical_results, events, frame_id
             )
-            cv2.imwrite(str(self.vis_dir / f'frame_{frame_id:06d}.jpg'), vis_frame)
+            cv2.imwrite(str(self.visualizations_dir / f'frame_{frame_id:06d}.jpg'), vis_frame)
         
         return {
             'frame_id': frame_id,
@@ -429,7 +439,7 @@ class FootballTrackingPipeline:
         """Generate text summary report"""
         print("📋 Generating summary report...")
         
-        report_path = self.output_dir / 'summary_report.txt'
+        report_path = self.reports_dir / 'summary_report.txt'
         
         all_events = self.event_detector.get_all_events()
         

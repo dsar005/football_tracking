@@ -432,6 +432,9 @@ class SchemaExporter:
     
     def __init__(self, output_dir='results'):
         self.output_dir = output_dir
+        # Create directory if it doesn't exist
+        import os
+        os.makedirs(self.output_dir, exist_ok=True)
         
     def export_frame_data(self, frame_data_list, filename='frame_data.json'):
         """Export all frame data"""

@@ -278,3 +278,9 @@ python main_mvp.py --source frames/ --output results
 The complete MVP is now functional. Start with a small test (100-500 frames) to verify everything works, then scale up to full match processing.
 
 **Happy tracking! ⚽📊**
+
+
+<!-- full run -->
+python main_mvp.py --drive-link "https://drive.google.com/file/d/YOUR_FILE_ID/view" --output results
+# or
+python main_mvp.py --drive-folder-id "YOUR_FOLDER_ID" --output results

@@ -1,0 +1,33 @@
+I’m going to scan the repo’s requirements.txt and the quickstart/readme docs, then summarize exactly what you need to install/download (Python packages, model weights, and any external tools like FFmpeg and Google credentials).
+
+Next I’ll quickly scan the codebase for any extra non-Python prerequisites (e.g., FFmpeg, CUDA, Google credentials) so the “download list” is complete.
+
+Must-have downloads (to run the code)
+
+Python: Install Python 3.10+ (3.11 is fine) from python.org, and make sure it’s on PATH (python --version).
+Python packages: Install everything listed in requirements.txt (this pulls PyTorch, Ultralytics YOLOv8, OpenCV, pandas, etc.). On Windows: pip install -r requirements.txt
+Note: this can download several GB (PyTorch especially).
+Model weights (YOLO) — you need at least one .pt file
+
+If you already have yolov8n.pt / [yolov8s.pt](http://_vscodecontentref_/3) / yolov8m.pt in the repo, you can use those.
+If you want the “best accuracy” model referenced in QUICKSTART.md, download YOLOv8x (recommended there) and place it as models\yolov8x.pt:
+New-Item -ItemType Directory -Force -Path models
+Invoke-WebRequest -Uri "https://github.com/ultralytics/assets/releases/download/v0.0.0/yolov8x.pt" -OutFile "models\yolov8x.pt"
+If you use Google Drive mode (main pipeline reads frames from Drive)
+
+Google API credentials JSON: download credentials.json (OAuth client) or a service account JSON from Google Cloud Console and put it in the project root (described in README.md).
+First OAuth run will generate token.json automatically (you don’t download it manually).
+GPU (optional but strongly recommended for speed)
+
+If you have an NVIDIA GPU: install the latest NVIDIA driver.
+PyTorch’s CUDA runtime typically comes via pip; if CUDA isn’t detected, QUICKSTART.md suggests reinstalling torch with a CUDA wheel (example uses cu121).
+Input data (you must provide one)
+
+Either: a video file (.mp4) if you run the MVP video mode, or
+A folder of frames/images, or
+A Google Drive folder containing the frames (plus credentials above).
+Sometimes-needed on Windows (only if installs fail)
+
+Microsoft C++ Build Tools (Visual Studio Build Tools) — only needed if a package tries to compile from source and pip can’t find a wheel for your setup.
+If you tell me which way you’re running it (Google Drive screenshots vs local frames vs video, and CPU vs NVIDIA GPU), I can give you the exact minimal download list for your case.
+
